@@ -11,8 +11,7 @@ Follow a domain's life on one timeline, at **https://coolcode.ca/domain-biograph
 ## Reading the results
 
 <!-- coolcode:guide -->
-Compare dated registry events, archived homepage captures and certificate history for a website. Start with the Canadian domain example or enter a hostname.
-Follow the TrueNorth.bet timeline from archived pages to Kahnawà:ke’s decisions, or compare CIRA.ca’s registration with a preserved homepage. Each case cites dated evidence and links back to the editable lookup.
+CIRA.ca was registered in 1998. What did its homepage look like in 2005? Open the preserved page in the CIRA.ca timeline, then try another hostname to compare registry events, archived pages and certificate history. A capture tells you what the archive saw that day. The site may have been online much earlier.
 <!-- /coolcode:guide -->
 
 The [Canadian domain history example](https://coolcode.ca/domain-biography/canadian-domain-history/) opens the same editable investigation with cira.ca selected. Pasting a website URL uses its hostname. Compare archive observations with registry events and check the business separately before paying.
