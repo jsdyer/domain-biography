@@ -220,13 +220,18 @@ try {
   console.error(e);
 }
 
+function excludedNote(sample){
+ const n=sample?.excluded;
+ return n ? ' The archive also returned '+fmt.format(n)+(n===1?' row':' rows')+' outside the accepted URL rules. Those entries are excluded. Counts are lower bounds.' : '';
+}
+
 function renderArchive(b){
  const a=b.archive;
- $('#archive-note').textContent=!a?'Archive unavailable. Use the Wayback calendar to investigate separately.':a.method==='available'?'Only closest available captures were returned. These are not guaranteed first/last captures, and yearly counts are unknown.':(a.truncated?'The response reached the row limit. Counts below are lower bounds; narrow the year range and run again. ':'')+'Scope: successful HTML responses at the exact homepage, not every page or subdomain. '+(a.range?.from||a.range?.to?'Selected years: '+(a.range.from||'earliest')+' to '+(a.range.to||'latest')+'. ':'')+'Capture date is an observation, not the site’s launch or domain registration date.';
+ $('#archive-note').textContent=!a?'Archive unavailable. Use the Wayback calendar to investigate separately.':a.method==='available'?'Only closest available captures were returned. These are not guaranteed first/last captures, and yearly counts are unknown.':(a.capped?'The response reached the row limit. Counts below are lower bounds; narrow the year range and run again. ':'')+excludedNote(a)+' Scope: successful HTML responses at the exact homepage, not every page or subdomain. '+(a.range?.from||a.range?.to?'Selected years: '+(a.range.from||'earliest')+' to '+(a.range.to||'latest')+'. ':'')+'Capture date is an observation, not the site’s launch or domain registration date.';
  const rows=Object.entries(a?.byYear||{}).sort();
  $('#archive-years').replaceChildren(h('thead',{},h('tr',{},h('th',{scope:'col'},'Year'),h('th',{scope:'col'},'Observed captures'),h('th',{scope:'col'},'Inspect'))),h('tbody',{},...rows.map(([year,count])=>h('tr',{},h('td',{},year),h('td',{},(a.truncated?'≥ ':'')+fmt.format(count)),h('td',{},h('a',{href:'https://web.archive.org/web/'+year+'*/'+b.domain},'Year calendar'))))));
  $('#archive-pages').replaceChildren(...(a?.pages?.items?.length?a.pages.items.map(p=>h('li',{},h('a',{href:p.url},p.path),' · observed '+day(p.date))):[h('li',{},a?.pages?.unavailable?'Archived-page discovery is unavailable right now.':'No matching about/contact paths appeared in this bounded index query.') ]));
- $('#pages-note').textContent='Matching path names identify candidates, not verified ownership or contact details. Open the dated capture to read its contents.'+(a?.pages?.truncated?' This page list reached its limit and is incomplete.':'');
+ $('#pages-note').textContent='Matching path names identify candidates, not verified ownership or contact details. Open the dated capture to read its contents.' + excludedNote(a?.pages)+(a?.pages?.capped?' This page list reached its limit and is incomplete.':'');
  $('#ca-history').hidden=!b.domain.endsWith('.ca');
  $('#ca-detail').textContent=b.domain.endsWith('.ca')?'For .ca names, CIRA’s current registry record is separate from the web archive. A later registration date than an archived page can reflect re-registration or registry-record history; it does not establish ownership continuity. Individual registrants may be privacy protected.':'';
  $('#investigation').replaceChildren(...[['scanreceipt','Inspect the current site'],['scamtrace','Check reported warning signals'],['corporateghosts','Check a company’s registration']].map(([id,label])=>h('li',{},h('a',{href:'https://coolcode.ca/'+id+'/'},label),' · '+id)));

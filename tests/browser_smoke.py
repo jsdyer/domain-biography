@@ -38,6 +38,8 @@ def fake_network(page, cdx_ok=True, rdap_ok=True):
             if not cdx_ok:
                 return route.fulfill(status=503, body="busy")
             body = json.dumps({'data':{'rows':json.loads((FIX/'cdx.json').read_text()),'truncated':False}})
+            if 'from=2000' in url:
+                body=json.dumps({'data':{'rows':json.loads((FIX/'cdx.json').read_text()),'excluded':1,'capped':False,'truncated':True}})
             if 'mode=pages' in url:
                 body=json.dumps({'data':{'rows':[['timestamp','original','statuscode','mimetype'],['20000102030405','http://example-history.ca/about.html','200','text/html']],'truncated':False}})
         elif url.startswith("https://archive.org/wayback/available"):
@@ -115,6 +117,9 @@ def main():
                 page.wait_for_function("document.querySelector('#status').textContent.startsWith('Retrieved')")
                 assert 'from=2000' in page.url and 'to=2004' in page.url
                 assert 'Selected years: 2000 to 2004' in page.locator('#archive-note').inner_text()
+                assert '1 row' in page.locator('#archive-note').inner_text()
+                assert 'reached the row limit' not in page.locator('#archive-note').inner_text()
+                assert '≥' in page.locator('#archive-years').inner_text()
                 # Validation message for an IP address.
                 page.fill("#domain", "192.0.2.10")
                 page.click("#lookup button[type=submit]")

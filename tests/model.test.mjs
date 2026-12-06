@@ -126,3 +126,14 @@ test('malformed CDX headers and unsafe availability replay URLs do not become so
  const a=M.archiveFromAvailability({archived_snapshots:{closest:{available:true,status:'200',timestamp:'20000101000000',url:'https://evil.example/'}}},{});assert.equal(a.firstUrl,null);
  const b=M.archiveFromAvailability({archived_snapshots:{closest:{available:true,status:'404',timestamp:'20000101000000',url:'https://web.archive.org/web/20000101000000/http://example.ca/'}}},{});assert.equal(b.first,null);
 });
+
+test('filter exclusions make counts partial even below the cap and suppress quiet years', () => {
+  const rows=fx('cdx.json');
+  const archive=M.parseCdx({data:{rows,capped:false,excluded:1,truncated:true}});
+  assert.equal(archive.excluded,1);
+  assert.deepEqual(M.activityByYear({rdap:M.parseRdap(fx("rdap-ca.json")),certs:M.parseCertificates(fx("crt.json")),archive},NOW,2).quiet,[]);
+  assert.equal(archive.capped,false);
+  assert.equal(archive.truncated,true);
+  assert.equal(M.parseCdx({data:{rows,truncated:true}}).capped,true);
+  assert.equal(M.parseCdx(rows).excluded,0);
+});

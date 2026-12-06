@@ -108,6 +108,12 @@ export const tsToIso = (ts) => {
   return when.toISOString();
 };
 
+function archiveLimits(envelope) {
+  const excluded=Number.isSafeInteger(envelope.excluded) && envelope.excluded>0 ? envelope.excluded : 0;
+  const capped=!!(envelope.capped ?? envelope.truncated);
+  return {excluded,capped,truncated:capped||excluded>0};
+}
+
 /** Counts actual indexed responses in a bounded exact-homepage query, never monthly samples. */
 export function parseCdx(payload) {
   const envelope=payload?.data||payload;
@@ -131,7 +137,7 @@ export function parseCdx(payload) {
     if(!first||when<first){first=when;firstUrl=link;}
     if(!latest||when>latest){latest=when;latestUrl=link;}
   }
-  return {first,latest,firstUrl,latestUrl,count,monthsWithCaptures:months.size,byYear,method:'cdx',truncated:!!envelope.truncated,checkedAt:envelope.checked_at||null,scope:'Exact homepage; successful HTML responses'};
+  return {first,latest,firstUrl,latestUrl,count,monthsWithCaptures:months.size,byYear,method:'cdx',...archiveLimits(envelope),checkedAt:envelope.checked_at||null,scope:'Exact homepage; successful HTML responses'};
 }
 export function parseArchivePages(payload,domain){
  const envelope=payload?.data||payload,rows=envelope?.rows||[];
@@ -147,7 +153,7 @@ export function parseArchivePages(payload,domain){
   const key=u.hostname+u.pathname;const prev=pages.get(key);
   if(!prev||date<prev.date)pages.set(key,{original:u.href,path:u.pathname,date,url:'https://web.archive.org/web/'+row[ix('timestamp')]+'/'+u.href});
  }
- return {items:[...pages.values()].sort((a,b)=>a.date.localeCompare(b.date)),truncated:!!envelope.truncated};
+ return {items:[...pages.values()].sort((a,b)=>a.date.localeCompare(b.date)),...archiveLimits(envelope)};
 }
 export function archiveRange(from,to){
  const valid=s=>!s||/^\d{4}$/.test(s)&&+s>=1990&&+s<=new Date().getUTCFullYear();
@@ -234,6 +240,7 @@ export function toMarkdown(domain, bio, generated = new Date()) {
   }
   lines.push('## Timeline');
   for (const t of bio.timeline) lines.push(`- ${t.date.slice(0, 10)} — ${t.label}${t.detail ? ` (${t.detail})` : ''} [${t.source}]`);
+  if(bio.archive?.excluded)lines.push('', 'Homepage rows excluded by the archive filter: '+bio.archive.excluded+'.');
   if(bio.archive?.count!==null&&bio.archive?.count!==undefined){lines.push('', '## Archived homepage observations', bio.archive.truncated?'Bounded sample: counts are lower bounds, not full site totals.':'Successful HTML responses at the exact homepage only.', '| Year | Observed captures |','|---|---:|',...Object.entries(bio.archive.byYear).sort().map(([y,n])=>`| ${y} | ${n} |`));}
   if(bio.archive?.pages?.items?.length)lines.push('', '## Archived about/contact pages',...bio.archive.pages.items.map(p=>`- ${p.date.slice(0,10)} [${p.path}](${p.url})`));
   if (bio.activity?.quiet?.length) lines.push('', '## Quiet periods', ...bio.activity.quiet.map((q) => `- ${q.from}${q.to !== q.from ? `–${q.to}` : ''}: no certificates, captures or registry events found`));
