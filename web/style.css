@@ -70,3 +70,15 @@ footer { border-top: 1px solid var(--line); padding-block: 1.5rem; }
 
 .preset-links,.lookup details{margin:.8rem 0}
 .lookup summary{cursor:pointer}
+
+:root{--ink:#32203c;--paper:#f7f1ee;--surface:#fffdfb;--line:#b9a6ba;--muted:#634e68;--accent:#f8c680}
+@media(prefers-color-scheme:dark){:root{--paper:#211827;--surface:#32203c;--ink:#fff6ec;--line:#896e90;--muted:#dcc6e3}}
+body>header{padding-block:.55rem;align-items:center;gap:.5rem}
+body>header a:first-child{padding:.7rem 0 .7rem 3.3rem;background:url(favicon.svg) left center/2.8rem no-repeat}
+main{padding-block:1rem}
+h1{font:700 clamp(2rem,4.7vw,3.3rem)/1.1 Georgia,serif;margin:.35rem 0}
+main>.intro,main>.eyebrow{margin:.45rem 0}
+section{margin-block:1rem;padding:clamp(.95rem,2.2vw,1.4rem);border-radius:.4rem}
+section[aria-labelledby=lookup-title]{border-top:4px solid #9665a0}
+.pair{gap:1rem}
+@media(max-width:35rem){body>header{font-size:.9rem}.lookup .row{flex-direction:column}}

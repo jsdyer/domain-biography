@@ -23,7 +23,7 @@ def render(stage):
                 '<title>'+escape(title)+' · Domain Biography</title><meta name="description" content="'+escape(summary,quote=True)+'">'
                 '<link rel="canonical" href="'+url+'"><meta property="og:title" content="'+escape(title,quote=True)+'">'
                 '<meta property="og:description" content="'+escape(summary,quote=True)+'"><meta property="og:url" content="'+url+'">'
-                '<link rel="stylesheet" href="'+prefix+'style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>'
+                '<link rel="icon" href="'+prefix+'favicon.svg"><link rel="stylesheet" href="'+prefix+'style.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>'
                 '</head><body data-tool-id="domain-biography"><header>'+link(prefix,"Domain Biography")+' '+link("https://coolcode.ca/","CoolCode.ca")
                 +'</header><main><h1>'+escape(title)+'</h1><p>'+escape(summary)+'</p>'+content+'</main></body></html>')
         target = stage/path/"index.html"
